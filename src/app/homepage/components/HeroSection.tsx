@@ -15,14 +15,26 @@ interface HeroSlide {
 interface HeroSectionProps {
   slides: HeroSlide[];
   currentSlide: number;
+  backgroundSlide: number;
   onPrevSlide: () => void;
   onNextSlide: () => void;
   onSlideChange: (index: number) => void;
 }
 
-const HeroSection = ({ slides, currentSlide, onPrevSlide, onNextSlide, onSlideChange }: HeroSectionProps) => {
+const HeroSection = ({ slides, currentSlide, backgroundSlide, onPrevSlide, onNextSlide, onSlideChange }: HeroSectionProps) => {
+  const backgroundImages = [
+    '/assets/images/background1.jpg',
+    '/assets/images/background2.jpg',
+    '/assets/images/background3.jpg'
+  ];
+
   return (
-    <section className="relative h-[500px] lg:h-[600px] overflow-hidden bg-gradient-to-br from-primary to-brand-forest">
+    <section 
+      className="relative h-[500px] lg:h-[600px] overflow-hidden bg-cover bg-center transition-all duration-1000"
+      style={{
+        backgroundImage: `url('${backgroundImages[backgroundSlide]}')`,
+      }}
+    >
       {/* Slides */}
       <div className="relative h-full">
         {slides.map((slide, index) => (

@@ -5,6 +5,7 @@ import HeroSection from './HeroSection';
 import QuickStatsCard from './QuickStatsCard';
 import QuickNavigationCards from './QuickNavigationCards';
 import NewsCarousel from './NewsCarousel';
+import NewsTab from './NewsTab';
 import AchievementSpotlight from './AchievementSpotlight';
 import SidebarInfo from './SidebarInfo';
 import SocialProofSection from './SocialProofSection';
@@ -48,6 +49,7 @@ interface NewsItem {
   image: string;
   alt: string;
   date: string;
+  rawDate: Date;
   category: string;
   link: string;
 }
@@ -83,6 +85,7 @@ interface AccreditationBadge {
 const HomepageInteractive = () => {
   const [isHydrated, setIsHydrated] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [backgroundSlide, setBackgroundSlide] = useState(0);
   const [newsIndex, setNewsIndex] = useState(0);
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
@@ -98,20 +101,26 @@ const HomepageInteractive = () => {
       // Load news
       const newsResult = await newsService.getPublishedNews(6);
       if (Array.isArray(newsResult)) {
-        const mappedNews = newsResult.map((news: any) => ({
-          id: news.id,
-          title: news.title,
-          excerpt: news.excerpt,
-          image: news.image_url || 'https://img.rocket.new/generatedImages/rocket_gen_img_1d40e3fdb-1764660298654.png',
-          alt: news.title,
-          date: new Date(news.created_at).toLocaleDateString('id-ID', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-          }),
-          category: news.category || 'Umum',
-          link: '/news-and-achievements'
-        }));
+        const mappedNews = newsResult.map((news: any) => {
+          const rawDate = new Date(news.created_at);
+          return {
+            id: news.id,
+            title: news.title,
+            excerpt: news.excerpt,
+            image: news.image_url || 'https://img.rocket.new/generatedImages/rocket_gen_img_1d40e3fdb-1764660298654.png',
+            alt: news.title,
+            date: rawDate.toLocaleDateString('id-ID', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            }),
+            rawDate: rawDate,
+            category: news.category || 'Umum',
+            link: '/news-and-achievements'
+          };
+        });
+        // Sort by rawDate (newest first)
+        mappedNews.sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
         setNewsItems(mappedNews);
       }
 
@@ -185,7 +194,7 @@ const HomepageInteractive = () => {
     id: 1,
     title: "Selamat Datang di SMA Pasundan Majalaya",
     description: "Membangun generasi berkarakter melalui pendidikan berkualitas berbasis nilai Nyantri, Nyakola, Nyunda, dengan dukungan fasilitas memadai dan lingkungan belajar yang kondusif.",
-    image: "https://images.unsplash.com/photo-1688225207444-1fa6bbb458e4",
+    image: "/assets/images/homepage1.jpg",
     alt: "Students in blue uniforms studying together in modern classroom with natural lighting",
     ctaText: "Daftar PPDB 2025",
     ctaLink: "/ppdb-information"
@@ -194,7 +203,7 @@ const HomepageInteractive = () => {
     id: 2,
     title: "Prestasi Gemilang Siswa SMA Pasundan Majalaya",
     description: "Siswa kami terus mengukir prestasi di bidang akademik, olahraga, seni, dan kepramukaan.",
-    image: "https://img.rocket.new/generatedImages/rocket_gen_img_1308432be-1764641266623.png",
+    image: "/assets/images/homepage2.jpg",
     alt: "Happy students holding gold and silver medals with trophy in science competition",
     ctaText: "Temukan berbagai pencapaian kami",
     ctaLink: "/news-and-achievements"
@@ -203,7 +212,7 @@ const HomepageInteractive = () => {
     id: 3,
     title: "Fasilitas Lengkap untuk Mendukung Pembelajaran Berkualitas",
     description: "Dari laboratorium FIKIBI, ruang komputer, hingga lapangan olahraga. Semua didesain untuk menciptakan pengalaman belajar yang maksimal.",
-    image: "https://img.rocket.new/generatedImages/rocket_gen_img_1d8fb08bc-1764659821764.png",
+    image: "/assets/images/homepage3.jpg",
     alt: "Modern science laboratory with microscopes and equipment on clean white tables",
     ctaText: "Jelajahi Fasilitas",
     ctaLink: "/school-profile"
@@ -273,17 +282,22 @@ const HomepageInteractive = () => {
 
   const handlePrevSlide = () => {
     if (!isHydrated) return;
-    setCurrentSlide((prev) => prev === 0 ? heroSlides.length - 1 : prev - 1);
+    const prevIndex = currentSlide === 0 ? heroSlides.length - 1 : currentSlide - 1;
+    setCurrentSlide(prevIndex);
+    setBackgroundSlide(prevIndex); // Sync background dengan slide navigasi
   };
 
   const handleNextSlide = () => {
     if (!isHydrated) return;
-    setCurrentSlide((prev) => prev === heroSlides.length - 1 ? 0 : prev + 1);
+    const nextIndex = currentSlide === heroSlides.length - 1 ? 0 : currentSlide + 1;
+    setCurrentSlide(nextIndex);
+    setBackgroundSlide(nextIndex); // Sync background dengan slide navigasi
   };
 
   const handleSlideChange = (index: number) => {
     if (!isHydrated) return;
     setCurrentSlide(index);
+    setBackgroundSlide(index); // Sync background dengan slide yang dipilih
   };
 
   const handleNewsPrev = () => {
@@ -305,16 +319,31 @@ const HomepageInteractive = () => {
     if (!isHydrated) return;
 
     const interval = setInterval(() => {
-      setCurrentSlide((prev) => prev === heroSlides.length - 1 ? 0 : prev + 1);
+      setCurrentSlide((prev) => {
+        const nextSlide = prev === heroSlides.length - 1 ? 0 : prev + 1;
+        setBackgroundSlide(nextSlide); // Sync background saat slide auto-play
+        return nextSlide;
+      });
     }, 5000);
 
     return () => clearInterval(interval);
   }, [isHydrated]);
 
   if (!isHydrated) {
+    const backgroundImages = [
+      '/assets/images/background.jpeg',
+      '/assets/images/background2.jpg',
+      '/assets/images/background3.jpg'
+    ];
+    
     return (
       <div className="min-h-screen bg-background">
-        <div className="h-[500px] lg:h-[600px] bg-gradient-to-br from-primary to-brand-forest animate-pulse" />
+        <div 
+          className="h-[500px] lg:h-[600px] bg-cover bg-center transition-all duration-1000 animate-pulse"
+          style={{
+            backgroundImage: `url('${backgroundImages[backgroundSlide]}')`,
+          }}
+        />
         <div className="w-full px-4 lg:px-8 py-12">
           <div className="max-w-7xl mx-auto space-y-8">
             <div className="h-32 bg-surface rounded-lg animate-pulse" />
@@ -326,7 +355,6 @@ const HomepageInteractive = () => {
           </div>
         </div>
       </div>);
-
   }
 
   return (
@@ -334,6 +362,7 @@ const HomepageInteractive = () => {
       <HeroSection
         slides={heroSlides}
         currentSlide={currentSlide}
+        backgroundSlide={backgroundSlide}
         onPrevSlide={handlePrevSlide}
         onNextSlide={handleNextSlide}
         onSlideChange={handleSlideChange} />
@@ -343,6 +372,10 @@ const HomepageInteractive = () => {
         <div className="max-w-7xl mx-auto">
           <div className="mb-12">
             <SearchBar onSearch={handleSearch} />
+          </div>
+
+          <div className="mb-12">
+            <NewsTab newsItems={newsItems} isLoading={!isHydrated} />
           </div>
 
           <div className="mb-12">

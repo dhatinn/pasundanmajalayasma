@@ -29,10 +29,10 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
                 <Icon name="ArrowRightIcon" size={20} variant="outline" />
               </button>
               
-              <button className="flex items-center space-x-2 px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-lg text-base font-semibold hover:bg-white/20 transition-smooth border border-white/30 w-full sm:w-auto">
+              <a href="https://forms.gle/923RmDyPU9jtFz33A" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2 px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-lg text-base font-semibold hover:bg-white/20 transition-smooth border border-white/30 w-full sm:w-auto">
                 <Icon name="DocumentArrowDownIcon" size={20} variant="outline" />
                 <span>Daftar</span>
-              </button>
+              </a>
             </div>
           </div>
         </div>

@@ -9,7 +9,7 @@ export default function HeroSection({ className = '' }: HeroSectionProps) {
     <section className={`relative h-[400px] lg:h-[500px] overflow-hidden ${className}`}>
       <div className="absolute inset-0">
         <AppImage
-          src="/assets/images/background.jpeg"
+          src="/assets/images/background.jpg"
           alt="SMA 1 Pasundan Majalaya building"
           className="w-full h-full object-cover"
           priority />

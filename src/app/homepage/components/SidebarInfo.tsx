@@ -15,19 +15,6 @@ const SidebarInfo = ({
 }: SidebarInfoProps) => {
   return (
     <div className="space-y-6">
-      {/* Active Teachers */}
-      <div className="bg-white rounded-lg p-6 shadow-elevation-sm">
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-            <Icon name="UserGroupIcon" size={20} variant="outline" className="text-primary" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-primary">{activeTeachers}</div>
-            <div className="text-xs text-text-secondary">Tenaga Pengajar Aktif</div>
-          </div>
-        </div>
-      </div>
-
       {/* Recent Achievements */}
       <div className="bg-white rounded-lg p-6 shadow-elevation-sm">
         <div className="flex items-center space-x-2 mb-4">
